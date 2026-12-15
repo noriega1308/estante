@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estante · Préstamos de equipo</title>
+  <meta name="description" content="Control de préstamos de equipo para laboratorio o biblioteca.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <a class="brand" href="#panel">
+        <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="2"/><line x1="3" y1="14" x2="25" y2="14"/><rect class="b1" x="7" y="7" width="3" height="7"/><rect class="b2" x="11.5" y="8.5" width="3" height="5.5"/><rect class="b3" x="16" y="17" width="5" height="7"/></svg>
+        <span>estante</span>
+      </a>
+      <nav class="nav" aria-label="Secciones">
+        <a href="#panel" data-view="panel">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="4" rx="1.5"/><rect x="11" y="8" width="7" height="10" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/></svg>
+          Panel
+        </a>
+        <a href="#inventario" data-view="inventario">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></svg>
+          Inventario
+        </a>
+        <a href="#prestamos" data-view="prestamos">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4z"/><path d="M7 9h6M7 12h6M7 15h3"/></svg>
+          Préstamos
+          <span class="nav-badge" id="nav-overdue" hidden></span>
+        </a>
+      </nav>
+      <button class="btn primary new-loan" type="button" data-action="new-loan">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+        Nuevo préstamo
+      </button>
+      <p class="side-date" id="side-date"></p>
+    </aside>
+
+    <main class="main">
+      <!-- PANEL -->
+      <section class="view" id="view-panel" aria-labelledby="h-panel">
+        <header class="view-head">
+          <div>
+            <h1 id="h-panel">Panel</h1>
+            <p class="sub" id="panel-sub">Resumen del equipo y de lo que está fuera.</p>
+          </div>
+        </header>
+
+        <div class="kpis">
+          <div class="kpi"><span class="kpi-n" id="k-available">—</span><span class="kpi-l">Disponibles</span><span class="kpi-bar"><i id="k-available-bar"></i></span></div>
+          <div class="kpi"><span class="kpi-n" id="k-lent">—</span><span class="kpi-l">Prestados</span><span class="kpi-bar"><i id="k-lent-bar"></i></span></div>
+          <div class="kpi warn" id="k-overdue-box"><span class="kpi-n" id="k-overdue">—</span><span class="kpi-l">Con atraso</span><span class="kpi-note" id="k-due-today"></span></div>
+          <div class="kpi"><span class="kpi-n" id="k-maint">—</span><span class="kpi-l">En mantenimiento</span><span class="kpi-note" id="k-total"></span></div>
+        </div>
+
+        <div class="panel-grid">
+          <article class="card span-2">
+            <div class="card-head">
+              <h2>Por entregar</h2>
+              <a class="link" href="#prestamos">Ver todos</a>
+            </div>
+            <ul class="due-list" id="due-list"></ul>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Últimos 7 días</h2>
+              <div class="legend"><span><i class="lg-loan"></i>Préstamos</span><span><i class="lg-ret"></i>Devoluciones</span></div>
+            </div>
+            <div class="week" id="week-chart"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-head"><h2>Uso por categoría</h2></div>
+            <ul class="cats" id="cat-list"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- INVENTARIO -->
+      <section class="view" id="view-inventario" aria-labelledby="h-inv" hidden>
+        <header class="view-head">
+          <div>
+            <h1 id="h-inv">Inventario</h1>
+            <p class="sub" id="inv-sub"></p>
+          </div>
+          <button class="btn" type="button" data-action="new-item">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
+            Agregar artículo
+          </button>
+        </header>
+
+        <div class="toolbar">
+          <input class="search" id="inv-search" type="search" placeholder="Buscar por código, nombre, serie o persona" aria-label="Buscar en inventario">
+          <select id="inv-status" aria-label="Filtrar por estado">
+            <option value="">Todos los estados</option>
+            <option value="disponible">Disponibles</option>
+            <option value="prestado">Prestados</option>
+            <option value="mantenimiento">En mantenimiento</option>
+          </select>
+        </div>
+        <div class="chips" id="inv-cats" role="group" aria-label="Filtrar por categoría"></div>
+
+        <div class="table-card">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th scope="col">Código</th>
+                <th scope="col">Artículo</th>
+                <th scope="col" class="hide-md">Categoría</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="r"><span class="sr">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody id="inv-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PRÉSTAMOS -->
+      <section class="view" id="view-prestamos" aria-labelledby="h-loans" hidden>
+        <header class="view-head">
+          <div>
+            <h1 id="h-loans">Préstamos</h1>
+            <p class="sub">Registro de quién se llevó qué y cuándo lo regresó.</p>
+          </div>
+          <a class="btn" href="/api/loans.csv" download>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg>
+            Exportar CSV
+          </a>
+        </header>
+
+        <div class="toolbar">
+          <div class="seg" role="tablist" aria-label="Tipo de préstamos">
+            <button role="tab" class="active" data-loans="active" aria-selected="true">Activos <span id="cnt-active"></span></button>
+            <button role="tab" data-loans="done" aria-selected="false">Devueltos <span id="cnt-done"></span></button>
+          </div>
+          <input class="search" id="loan-search" type="search" placeholder="Buscar persona, matrícula o artículo" aria-label="Buscar préstamos">
+        </div>
+
+        <div class="table-card">
+          <table class="tbl">
+            <thead id="loans-head"></thead>
+            <tbody id="loans-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- modal: nuevo préstamo -->
+  <dialog id="dlg-loan" aria-labelledby="dlg-loan-title">
+    <form method="dialog" id="form-loan" novalidate>
+      <header class="dlg-head">
+        <h2 id="dlg-loan-title">Nuevo préstamo</h2>
+        <button class="x" value="cancel" aria-label="Cerrar">×</button>
+      </header>
+      <label class="field">
+        <span>Artículo</span>
+        <select name="itemId" id="loan-item" required></select>
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>Nombre completo</span>
+          <input name="borrower" autocomplete="off" required maxlength="60" placeholder="Ej. Mariana López">
+        </label>
+        <label class="field">
+          <span>Matrícula o no. de empleado</span>
+          <input name="studentId" autocomplete="off" required maxlength="20" class="mono" placeholder="L22050705">
+        </label>
+      </div>
+      <label class="field">
+        <span>Fecha de devolución</span>
+        <input type="date" name="dueDate" id="loan-due" required>
+      </label>
+      <div class="chips small" id="due-chips">
+        <button type="button" data-days="0">Hoy</button>
+        <button type="button" data-days="1">Mañana</button>
+        <button type="button" data-days="3">3 días</button>
+        <button type="button" data-days="7">1 semana</button>
+        <button type="button" data-days="14">2 semanas</button>
+      </div>
+      <label class="field">
+        <span>Notas <em>(opcional)</em></span>
+        <input name="notes" maxlength="140" placeholder="Ej. se lleva con cargador">
+      </label>
+      <p class="form-error" role="alert"></p>
+      <footer class="dlg-foot">
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" type="submit" value="ok">Registrar préstamo</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- modal: devolución -->
+  <dialog id="dlg-return" aria-labelledby="dlg-return-title">
+    <form method="dialog" id="form-return" novalidate>
+      <header class="dlg-head">
+        <h2 id="dlg-return-title">Registrar devolución</h2>
+        <button class="x" value="cancel" aria-label="Cerrar">×</button>
+      </header>
+      <div class="return-info" id="return-info"></div>
+      <label class="field">
+        <span>Comentarios <em>(opcional)</em></span>
+        <input name="notes" maxlength="140" placeholder="Ej. regresó sin el cargador">
+      </label>
+      <label class="check">
+        <input type="checkbox" name="damaged">
+        <span>Regresó dañado, mandarlo a mantenimiento</span>
+      </label>
+      <p class="form-error" role="alert"></p>
+      <footer class="dlg-foot">
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" type="submit" value="ok">Confirmar devolución</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- modal: artículo nuevo -->
+  <dialog id="dlg-item" aria-labelledby="dlg-item-title">
+    <form method="dialog" id="form-item" novalidate>
+      <header class="dlg-head">
+        <h2 id="dlg-item-title">Agregar artículo</h2>
+        <button class="x" value="cancel" aria-label="Cerrar">×</button>
+      </header>
+      <label class="field">
+        <span>Nombre</span>
+        <input name="name" required maxlength="60" autocomplete="off" placeholder="Ej. Proyector Epson X49">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>Categoría</span>
+          <select name="category" id="item-cat"></select>
+        </label>
+        <label class="field">
+          <span>Número de serie <em>(opcional)</em></span>
+          <input name="serial" maxlength="40" class="mono" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">
+        <span>Notas <em>(opcional)</em></span>
+        <input name="notes" maxlength="140">
+      </label>
+      <p class="form-error" role="alert"></p>
+      <footer class="dlg-foot">
+        <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn primary" type="submit" value="ok">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- modal: historial -->
+  <dialog id="dlg-history" aria-labelledby="dlg-history-title">
+    <div class="dlg-inner">
+      <header class="dlg-head">
+        <h2 id="dlg-history-title">Historial</h2>
+        <form method="dialog"><button class="x" aria-label="Cerrar">×</button></form>
+      </header>
+      <div id="history-body"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
