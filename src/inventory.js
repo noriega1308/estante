@@ -41,7 +41,7 @@ function createInventory({ state, now = () => new Date() } = {}) {
 
   function decorateLoan(loan) {
     const item = getItem(loan.itemId);
-    const ref = loan.returnedAt ? loan.returnedAt.slice(0, 10) : today();
+    const ref = loan.returnedAt ? dateKey(new Date(loan.returnedAt)) : today();
     const late = daysBetween(loan.dueDate, ref);
     return {
       ...loan,
