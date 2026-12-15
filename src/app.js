@@ -21,6 +21,8 @@ function createApp({ store = null, seed = [], now } = {}) {
   const app = express();
   app.use(express.json());
   app.use(express.static(path.join(__dirname, '..', 'public')));
+  // librería para dibujar los códigos de barras de las etiquetas
+  app.use('/vendor', express.static(path.dirname(require.resolve('jsbarcode/dist/JsBarcode.all.min.js'))));
 
   app.get('/api/health', (req, res) => res.json({ ok: true }));
 
