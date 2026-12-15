@@ -87,7 +87,7 @@ function createApp({ store = null, seed = [], now } = {}) {
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', 'attachment; filename="prestamos.csv"');
     // BOM para que Excel respete los acentos
-    res.send('﻿' + toCsv(rows));
+    res.send('\uFEFF' + toCsv(rows));
   });
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Ruta no encontrada' }));
