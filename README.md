@@ -12,8 +12,12 @@ Estante es una app web para llevar el registro de préstamos de equipo en un lab
 - **Préstamos**: se registra quién se lleva el artículo (nombre y matrícula), la fecha de entrega y notas opcionales.
 - **Devoluciones**: al regresar el artículo queda disponible otra vez. Si regresó dañado, se manda directo a mantenimiento.
 - **Atrasos**: la app calcula los días de atraso, los marca en naranja y los cuenta en el menú.
-- **Panel**: totales, lista de lo que está por entregar, gráfica de préstamos y devoluciones de los últimos 7 días y uso por categoría.
-- **Historial** de cada artículo y **exportación a CSV** de todos los préstamos (se abre bien en Excel).
+- **Panel**: gráfica de dona con el estado del equipo, porcentaje de devoluciones a tiempo, lista de lo que está por entregar con una barra del tiempo que lleva cada préstamo, actividad reciente, gráfica de los últimos 7 días y uso por categoría.
+- **Etiquetas con código de barras**: cada artículo tiene su etiqueta con código de barras CODE128 (se puede escanear) y se puede imprimir desde el detalle.
+- **Detalle del artículo**: al dar clic en un artículo se abre un panel lateral con su etiqueta, datos, quién lo tiene y su historial.
+- **Búsqueda rápida** con `Ctrl + K` para encontrar artículos, personas o acciones. Atajos: `N` para un préstamo nuevo y `/` para buscar.
+- **Tema claro y oscuro**, y diseño adaptado a celular.
+- **Exportación a CSV** de todos los préstamos (se abre bien en Excel).
 - Los datos se guardan en un archivo JSON, así que no se pierden al reiniciar.
 
 ### Reglas que valida
@@ -29,16 +33,19 @@ Estante es una app web para llevar el registro de préstamos de equipo en un lab
 | No se presta algo en mantenimiento | `EQ-005 está en mantenimiento` |
 | No se borra un artículo prestado | `No se puede borrar un artículo prestado` |
 
-| Inventario | Nuevo préstamo |
+| Inventario con etiquetas | Detalle del artículo |
 |---|---|
-| ![Inventario](docs/inventario.png) | ![Nuevo préstamo](docs/nuevo-prestamo.png) |
+| ![Inventario](docs/inventario.png) | ![Detalle](docs/detalle.png) |
+
+![Nuevo préstamo](docs/nuevo-prestamo.png)
 
 ## Tecnologías
 
 | Parte | Herramienta |
 |---|---|
 | Servidor y API | Node.js + Express |
-| Interfaz | HTML, CSS y JavaScript sin frameworks |
+| Interfaz | HTML, CSS y JavaScript sin frameworks (gráficas en SVG) |
+| Códigos de barras | [JsBarcode](https://github.com/lindell/JsBarcode) |
 | Pruebas | `node:test`, el runner que ya trae Node |
 | Integración continua | GitHub Actions |
 | Contenedor | Docker (imagen `node:22-alpine`) |
