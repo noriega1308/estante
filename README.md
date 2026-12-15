@@ -4,6 +4,8 @@
 
 Estante es una app web para llevar el registro de préstamos de equipo en un laboratorio, biblioteca o departamento: laptops, proyectores, cámaras, libros, etc. Sirve para saber **qué hay, quién se llevó qué, cuándo lo tiene que regresar y quién va atrasado**.
 
+**Demo en línea:** https://estante-phi.vercel.app
+
 ![Panel principal](docs/panel.png)
 
 ## Qué hace
