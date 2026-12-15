@@ -201,7 +201,7 @@ Los errores de validación responden `400` con un mensaje, por ejemplo `{"error"
 
 - **`docker: error during connect`**: Docker Desktop no está abierto.
 - **`Error: listen EADDRINUSE`**: el puerto ya está en uso; usa otro, por ejemplo `PORT=4000 npm start`.
-- **Las horas salen corridas en Docker**: a veces el reloj de la máquina virtual de Docker Desktop se desfasa. Se arregla con `wsl --shutdown` y volviendo a abrir Docker Desktop.
+- **Las horas o los "hace X min" salen raros**: revisa que el reloj de Windows esté sincronizado (Configuración → Hora e idioma → Sincronizar ahora). La app calcula los tiempos con la hora del servidor y la del navegador, y si la de tu computadora está adelantada se nota.
 
 ---
 
