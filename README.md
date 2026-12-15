@@ -1,6 +1,6 @@
 # Estante · Control de préstamos de equipo
 
-![Pruebas](https://github.com/USUARIO/estante/actions/workflows/tests.yml/badge.svg)
+![Pruebas](https://github.com/noriega1308/estante/actions/workflows/tests.yml/badge.svg)
 
 Estante es una app web para llevar el registro de préstamos de equipo en un laboratorio, biblioteca o departamento: laptops, proyectores, cámaras, libros, etc. Sirve para saber **qué hay, quién se llevó qué, cuándo lo tiene que regresar y quién va atrasado**.
 
@@ -68,7 +68,7 @@ estante/
 ## Correr la app en tu computadora
 
 ```bash
-git clone https://github.com/USUARIO/estante.git
+git clone https://github.com/noriega1308/estante.git
 cd estante
 npm install
 npm start
