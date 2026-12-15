@@ -150,6 +150,24 @@ Si el puerto 8080 está ocupado, cambia el primer número, por ejemplo `-p 9090:
 
 La imagen usa la zona horaria `America/Monterrey` para que los atrasos se calculen con la fecha local. Se puede cambiar con `-e TZ=America/Mexico_City`.
 
+## Deploy en Vercel
+
+La app también está publicada en Vercel. Para Vercel hay dos archivos extra:
+
+- `api/index.js` exporta la app de Express como una función de Vercel.
+- `vercel.json` manda las rutas `/api/*` y `/vendor/*` a esa función. La carpeta `public/` la sirve Vercel directamente.
+
+Para publicarla desde la carpeta `estante`:
+
+```bash
+npm i -g vercel     # solo la primera vez
+vercel login
+vercel              # despliegue de prueba (preview)
+vercel --prod       # producción
+```
+
+**Importante:** en Vercel solo se puede escribir en `/tmp`, así que los préstamos registrados en la versión publicada se pueden borrar cuando la función se reinicia. Sirve para demostrar la app; para guardar datos de forma permanente conviene correrla con Docker o usar una base de datos.
+
 ## API
 
 | Método | Ruta | Descripción |

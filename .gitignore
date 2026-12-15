@@ -3,3 +3,4 @@ npm-debug.log
 .env
 data/
 .DS_Store
+.vercel
