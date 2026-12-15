@@ -5,68 +5,146 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Estante · Préstamos de equipo</title>
   <meta name="description" content="Control de préstamos de equipo para laboratorio o biblioteca.">
+  <meta name="theme-color" content="#2440d8">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script>
+    // aplica el tema guardado antes de pintar para que no parpadee
+    try { const t = localStorage.getItem('estante-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
 </head>
 <body>
+  <!-- íconos reutilizables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5"/><rect x="11" y="2.5" width="6.5" height="4" rx="1.5"/><rect x="11" y="8.5" width="6.5" height="9" rx="1.5"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5"/></symbol>
+      <symbol id="i-box" viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 20 20"><path d="M5 2.5h7l3.5 3.5v11.5H5z"/><path d="M12 2.5V6h3.5M8 10h5M8 13h5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></symbol>
+      <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5"/><path d="M13 13l4 4"/></symbol>
+      <symbol id="i-download" viewBox="0 0 20 20"><path d="M10 3v10M6 9l4 4 4-4M4 16.5h12"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 20 20"><path d="M16 12.5A6.5 6.5 0 0 1 7.5 4a6.5 6.5 0 1 0 8.5 8.5z"/></symbol>
+      <symbol id="i-table" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></symbol>
+      <symbol id="i-tags" viewBox="0 0 20 20"><rect x="2.5" y="3" width="6.5" height="6" rx="1"/><rect x="11" y="3" width="6.5" height="6" rx="1"/><rect x="2.5" y="11" width="6.5" height="6" rx="1"/><rect x="11" y="11" width="6.5" height="6" rx="1"/></symbol>
+      <symbol id="i-print" viewBox="0 0 20 20"><path d="M5.5 7V2.5h9V7"/><rect x="2.5" y="7" width="15" height="7" rx="1.5"/><path d="M5.5 11.5h9v6h-9z"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 20 20"><path d="M12.5 3a4 4 0 0 0-3.8 5.3L3 14v3h3l5.7-5.7A4 4 0 0 0 17 7.5l-2.5 2.5-2.5-.5-.5-2.5L14 4.5A4 4 0 0 0 12.5 3z"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.5 5.5h13M8 5.5V3.5h4v2M5 5.5l1 11.5h8l1-11.5"/></symbol>
+      <symbol id="i-return" viewBox="0 0 20 20"><path d="M7 5L3 9l4 4"/><path d="M3 9h9a5 5 0 0 1 0 10h-2"/></symbol>
+      <symbol id="i-out" viewBox="0 0 20 20"><path d="M13 5l4 4-4 4"/><path d="M17 9H8a5 5 0 0 0 0 10h2"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 20 20"><path d="M10 2.5l8 14.5H2z"/><path d="M10 8v4M10 14.5v.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M6.5 10.2l2.4 2.3 4.6-4.8"/></symbol>
+      <symbol id="i-x" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4 10h12M11 5l5 5-5 5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></symbol>
+      <!-- categorías -->
+      <symbol id="c-Laptop" viewBox="0 0 20 20"><rect x="4" y="4" width="12" height="9" rx="1"/><path d="M1.5 16h17"/></symbol>
+      <symbol id="c-Proyector" viewBox="0 0 20 20"><rect x="2" y="6" width="16" height="8" rx="2"/><circle cx="13" cy="10" r="2.2"/><path d="M5 9h3M5 16v1M15 16v1"/></symbol>
+      <symbol id="c-Cámara" viewBox="0 0 20 20"><path d="M2.5 7h3.5l1.5-2.5h5L14 7h3.5v9.5h-15z"/><circle cx="10" cy="11.5" r="3"/></symbol>
+      <symbol id="c-Tablet" viewBox="0 0 20 20"><rect x="4.5" y="2" width="11" height="16" rx="1.8"/><path d="M9 15.5h2"/></symbol>
+      <symbol id="c-Audio" viewBox="0 0 20 20"><rect x="6.5" y="2" width="7" height="10" rx="3.5"/><path d="M4 9.5a6 6 0 0 0 12 0M10 15.5V18M7 18h6"/></symbol>
+      <symbol id="c-Cable" viewBox="0 0 20 20"><path d="M6 2.5v3.5M10 2.5v3.5"/><rect x="4" y="6" width="8" height="4.5" rx="1"/><path d="M8 10.5v3a3.5 3.5 0 0 0 3.5 3.5H17"/></symbol>
+      <symbol id="c-Libro" viewBox="0 0 20 20"><path d="M10 5.5C8.5 4 6 3.5 3 3.5v12c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2v-12c-3 0-5.5.5-7 2zM10 5.5v12"/></symbol>
+      <symbol id="c-Otro" viewBox="0 0 20 20"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></symbol>
+    </defs>
+  </svg>
+
   <div class="shell">
     <aside class="side">
-      <a class="brand" href="#panel">
-        <svg viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="2"/><line x1="3" y1="14" x2="25" y2="14"/><rect class="b1" x="7" y="7" width="3" height="7"/><rect class="b2" x="11.5" y="8.5" width="3" height="5.5"/><rect class="b3" x="16" y="17" width="5" height="7"/></svg>
+      <a class="brand" href="#panel" aria-label="Estante, ir al panel">
+        <svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="4" width="22" height="20" rx="2.5"/><line x1="3" y1="14" x2="25" y2="14"/><rect class="b1" x="7" y="7" width="3" height="7"/><rect class="b2" x="11.5" y="8.5" width="3" height="5.5"/><rect class="b3" x="16" y="17" width="5" height="7"/></svg>
         <span>estante</span>
       </a>
-      <nav class="nav" aria-label="Secciones">
-        <a href="#panel" data-view="panel">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="4" rx="1.5"/><rect x="11" y="8" width="7" height="10" rx="1.5"/><rect x="2" y="11" width="7" height="7" rx="1.5"/></svg>
-          Panel
-        </a>
-        <a href="#inventario" data-view="inventario">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6l7-3 7 3v8l-7 3-7-3z"/><path d="M3 6l7 3 7-3M10 9v8"/></svg>
-          Inventario
-        </a>
-        <a href="#prestamos" data-view="prestamos">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 3h9l3 3v11H4z"/><path d="M7 9h6M7 12h6M7 15h3"/></svg>
-          Préstamos
-          <span class="nav-badge" id="nav-overdue" hidden></span>
-        </a>
-      </nav>
-      <button class="btn primary new-loan" type="button" data-action="new-loan">
-        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
-        Nuevo préstamo
+
+      <div class="place">
+        <span class="place-dot"></span>
+        <div><b>Laboratorio de cómputo</b><small>Control de préstamos</small></div>
+      </div>
+
+      <button class="side-search" type="button" data-action="palette">
+        <svg><use href="#i-search"/></svg>
+        <span>Buscar…</span>
+        <kbd>Ctrl K</kbd>
       </button>
-      <p class="side-date" id="side-date"></p>
+
+      <nav class="nav" aria-label="Secciones">
+        <a href="#panel" data-view="panel"><svg><use href="#i-grid"/></svg>Panel</a>
+        <a href="#inventario" data-view="inventario"><svg><use href="#i-box"/></svg>Inventario<span class="nav-count" id="nav-items"></span></a>
+        <a href="#prestamos" data-view="prestamos"><svg><use href="#i-doc"/></svg>Préstamos<span class="nav-count" id="nav-loans"></span><span class="nav-badge" id="nav-overdue" hidden></span></a>
+      </nav>
+
+      <button class="btn primary new-loan" type="button" data-action="new-loan">
+        <svg><use href="#i-plus"/></svg><span>Nuevo préstamo</span><kbd>N</kbd>
+      </button>
+
+      <div class="side-foot">
+        <p class="side-date" id="side-date"></p>
+        <button class="theme-btn" type="button" data-action="theme" aria-label="Cambiar tema">
+          <svg class="sun"><use href="#i-sun"/></svg><svg class="moon"><use href="#i-moon"/></svg>
+        </button>
+      </div>
     </aside>
 
-    <main class="main">
+    <main class="main" id="main">
       <!-- PANEL -->
       <section class="view" id="view-panel" aria-labelledby="h-panel">
         <header class="view-head">
           <div>
-            <h1 id="h-panel">Panel</h1>
-            <p class="sub" id="panel-sub">Resumen del equipo y de lo que está fuera.</p>
+            <p class="eyebrow" id="greet-date"></p>
+            <h1 id="h-panel"><span id="greeting">Hola</span></h1>
+            <p class="sub" id="panel-sub"></p>
+          </div>
+          <div class="head-actions">
+            <a class="btn" href="/api/loans.csv" download><svg><use href="#i-download"/></svg>Exportar</a>
+            <button class="btn primary" type="button" data-action="new-loan"><svg><use href="#i-plus"/></svg>Nuevo préstamo</button>
           </div>
         </header>
 
-        <div class="kpis">
-          <div class="kpi"><span class="kpi-n" id="k-available">—</span><span class="kpi-l">Disponibles</span><span class="kpi-bar"><i id="k-available-bar"></i></span></div>
-          <div class="kpi"><span class="kpi-n" id="k-lent">—</span><span class="kpi-l">Prestados</span><span class="kpi-bar"><i id="k-lent-bar"></i></span></div>
-          <div class="kpi warn" id="k-overdue-box"><span class="kpi-n" id="k-overdue">—</span><span class="kpi-l">Con atraso</span><span class="kpi-note" id="k-due-today"></span></div>
-          <div class="kpi"><span class="kpi-n" id="k-maint">—</span><span class="kpi-l">En mantenimiento</span><span class="kpi-note" id="k-total"></span></div>
+        <div class="hero-grid">
+          <article class="card donut-card">
+            <div class="card-head"><h2>Estado del equipo</h2><a class="link" href="#inventario">Inventario</a></div>
+            <div class="donut-wrap">
+              <div class="donut-box">
+                <svg class="donut" id="donut" viewBox="0 0 120 120" role="img" aria-label="Distribución del equipo"></svg>
+                <div class="donut-center"><span class="num" id="d-total">0</span><small>artículos</small></div>
+              </div>
+              <ul class="donut-legend" id="donut-legend"></ul>
+            </div>
+          </article>
+
+          <article class="card alert-card" id="alert-card"></article>
+
+          <article class="card rate-card">
+            <div class="card-head"><h2>Devueltos a tiempo</h2></div>
+            <p class="rate num" id="rate">—</p>
+            <p class="sub small" id="rate-sub"></p>
+            <div class="rate-bar"><i id="rate-bar"></i></div>
+            <dl class="mini-stats">
+              <div><dt>Préstamos totales</dt><dd class="num" id="m-total">0</dd></div>
+              <div><dt>Activos</dt><dd class="num" id="m-active">0</dd></div>
+              <div><dt>Vencen hoy</dt><dd class="num" id="m-today">0</dd></div>
+            </dl>
+          </article>
         </div>
 
         <div class="panel-grid">
-          <article class="card span-2">
+          <article class="card due-card">
             <div class="card-head">
               <h2>Por entregar</h2>
-              <a class="link" href="#prestamos">Ver todos</a>
+              <a class="link" href="#prestamos">Ver todos <svg><use href="#i-arrow"/></svg></a>
             </div>
             <ul class="due-list" id="due-list"></ul>
           </article>
 
-          <article class="card">
+          <article class="card feed-card">
+            <div class="card-head"><h2>Actividad reciente</h2></div>
+            <ol class="feed" id="feed"></ol>
+          </article>
+
+          <article class="card week-card">
             <div class="card-head"><h2>Últimos 7 días</h2>
               <div class="legend"><span><i class="lg-loan"></i>Préstamos</span><span><i class="lg-ret"></i>Devoluciones</span></div>
             </div>
@@ -74,7 +152,7 @@
           </article>
 
           <article class="card">
-            <div class="card-head"><h2>Uso por categoría</h2></div>
+            <div class="card-head"><h2>Uso por categoría</h2><span class="sub small">prestados / total</span></div>
             <ul class="cats" id="cat-list"></ul>
           </article>
         </div>
@@ -87,37 +165,40 @@
             <h1 id="h-inv">Inventario</h1>
             <p class="sub" id="inv-sub"></p>
           </div>
-          <button class="btn" type="button" data-action="new-item">
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg>
-            Agregar artículo
-          </button>
+          <div class="head-actions">
+            <div class="seg icon-seg" role="group" aria-label="Vista">
+              <button type="button" data-layout="table" aria-label="Vista de tabla" title="Tabla"><svg><use href="#i-table"/></svg></button>
+              <button type="button" data-layout="tags" aria-label="Vista de etiquetas" title="Etiquetas"><svg><use href="#i-tags"/></svg></button>
+            </div>
+            <button class="btn primary" type="button" data-action="new-item"><svg><use href="#i-plus"/></svg>Agregar artículo</button>
+          </div>
         </header>
 
-        <div class="toolbar">
-          <input class="search" id="inv-search" type="search" placeholder="Buscar por código, nombre, serie o persona" aria-label="Buscar en inventario">
-          <select id="inv-status" aria-label="Filtrar por estado">
-            <option value="">Todos los estados</option>
-            <option value="disponible">Disponibles</option>
-            <option value="prestado">Prestados</option>
-            <option value="mantenimiento">En mantenimiento</option>
-          </select>
+        <div class="filters">
+          <label class="search-box">
+            <svg><use href="#i-search"/></svg>
+            <input id="inv-search" type="search" placeholder="Buscar por código, nombre, serie o persona" aria-label="Buscar en inventario">
+            <kbd>/</kbd>
+          </label>
+          <div class="seg" role="group" aria-label="Estado" id="inv-status"></div>
         </div>
-        <div class="chips" id="inv-cats" role="group" aria-label="Filtrar por categoría"></div>
+        <div class="chips" id="inv-cats" role="group" aria-label="Categoría"></div>
 
-        <div class="table-card">
+        <div id="inv-table" class="table-card">
           <table class="tbl">
             <thead>
               <tr>
-                <th scope="col">Código</th>
                 <th scope="col">Artículo</th>
-                <th scope="col" class="hide-md">Categoría</th>
+                <th scope="col" class="hide-md">Código</th>
                 <th scope="col">Estado</th>
+                <th scope="col" class="hide-sm">Préstamo</th>
                 <th scope="col" class="r"><span class="sr">Acciones</span></th>
               </tr>
             </thead>
             <tbody id="inv-body"></tbody>
           </table>
         </div>
+        <div id="inv-tags" class="tag-grid" hidden></div>
       </section>
 
       <!-- PRÉSTAMOS -->
@@ -125,20 +206,24 @@
         <header class="view-head">
           <div>
             <h1 id="h-loans">Préstamos</h1>
-            <p class="sub">Registro de quién se llevó qué y cuándo lo regresó.</p>
+            <p class="sub">Quién se llevó qué, para cuándo y cómo lo regresó.</p>
           </div>
-          <a class="btn" href="/api/loans.csv" download>
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 9l4 4 4-4M4 16h12"/></svg>
-            Exportar CSV
-          </a>
+          <div class="head-actions">
+            <a class="btn" href="/api/loans.csv" download><svg><use href="#i-download"/></svg>Exportar CSV</a>
+            <button class="btn primary" type="button" data-action="new-loan"><svg><use href="#i-plus"/></svg>Nuevo préstamo</button>
+          </div>
         </header>
 
-        <div class="toolbar">
+        <div class="filters">
           <div class="seg" role="tablist" aria-label="Tipo de préstamos">
-            <button role="tab" class="active" data-loans="active" aria-selected="true">Activos <span id="cnt-active"></span></button>
-            <button role="tab" data-loans="done" aria-selected="false">Devueltos <span id="cnt-done"></span></button>
+            <button role="tab" data-loans="active">Activos <span class="cnt" id="cnt-active"></span></button>
+            <button role="tab" data-loans="late">Atrasados <span class="cnt late" id="cnt-late"></span></button>
+            <button role="tab" data-loans="done">Devueltos <span class="cnt" id="cnt-done"></span></button>
           </div>
-          <input class="search" id="loan-search" type="search" placeholder="Buscar persona, matrícula o artículo" aria-label="Buscar préstamos">
+          <label class="search-box">
+            <svg><use href="#i-search"/></svg>
+            <input id="loan-search" type="search" placeholder="Buscar persona, matrícula o artículo" aria-label="Buscar préstamos">
+          </label>
         </div>
 
         <div class="table-card">
@@ -151,12 +236,33 @@
     </main>
   </div>
 
+  <!-- panel lateral con el detalle del artículo -->
+  <div class="drawer-bg" id="drawer-bg" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dr-title" tabindex="-1">
+    <header class="drawer-head">
+      <span class="eyebrow">Detalle del artículo</span>
+      <button class="icon-btn" type="button" data-action="close-drawer" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
+    </header>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- paleta de búsqueda -->
+  <dialog id="palette" class="palette" aria-label="Buscar">
+    <div class="pal-input">
+      <svg><use href="#i-search"/></svg>
+      <input id="pal-q" placeholder="Busca un artículo, persona o acción…" autocomplete="off" spellcheck="false">
+      <kbd>Esc</kbd>
+    </div>
+    <ul class="pal-list" id="pal-list" role="listbox"></ul>
+  </dialog>
+
   <!-- modal: nuevo préstamo -->
   <dialog id="dlg-loan" aria-labelledby="dlg-loan-title">
     <form method="dialog" id="form-loan" novalidate>
       <header class="dlg-head">
-        <h2 id="dlg-loan-title">Nuevo préstamo</h2>
-        <button class="x" value="cancel" aria-label="Cerrar">×</button>
+        <div class="dlg-icon"><svg><use href="#i-out"/></svg></div>
+        <div><h2 id="dlg-loan-title">Nuevo préstamo</h2><p class="sub small">Registra quién se lleva el equipo y para cuándo.</p></div>
+        <button class="icon-btn" value="cancel" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
       </header>
       <label class="field">
         <span>Artículo</span>
@@ -165,23 +271,26 @@
       <div class="row2">
         <label class="field">
           <span>Nombre completo</span>
-          <input name="borrower" autocomplete="off" required maxlength="60" placeholder="Ej. Mariana López">
+          <input name="borrower" list="borrowers" autocomplete="off" required maxlength="60" placeholder="Ej. Mariana López">
         </label>
         <label class="field">
           <span>Matrícula o no. de empleado</span>
           <input name="studentId" autocomplete="off" required maxlength="20" class="mono" placeholder="L22050705">
         </label>
       </div>
-      <label class="field">
+      <datalist id="borrowers"></datalist>
+      <div class="field">
         <span>Fecha de devolución</span>
-        <input type="date" name="dueDate" id="loan-due" required>
-      </label>
-      <div class="chips small" id="due-chips">
-        <button type="button" data-days="0">Hoy</button>
-        <button type="button" data-days="1">Mañana</button>
-        <button type="button" data-days="3">3 días</button>
-        <button type="button" data-days="7">1 semana</button>
-        <button type="button" data-days="14">2 semanas</button>
+        <div class="due-row">
+          <input type="date" name="dueDate" id="loan-due" required aria-label="Fecha de devolución">
+          <div class="chips small" id="due-chips">
+            <button type="button" data-days="1">Mañana</button>
+            <button type="button" data-days="3">3 días</button>
+            <button type="button" data-days="7">1 semana</button>
+            <button type="button" data-days="14">2 semanas</button>
+          </div>
+        </div>
+        <small class="hint" id="due-hint"></small>
       </div>
       <label class="field">
         <span>Notas <em>(opcional)</em></span>
@@ -199,8 +308,9 @@
   <dialog id="dlg-return" aria-labelledby="dlg-return-title">
     <form method="dialog" id="form-return" novalidate>
       <header class="dlg-head">
-        <h2 id="dlg-return-title">Registrar devolución</h2>
-        <button class="x" value="cancel" aria-label="Cerrar">×</button>
+        <div class="dlg-icon green"><svg><use href="#i-return"/></svg></div>
+        <div><h2 id="dlg-return-title">Registrar devolución</h2><p class="sub small">Revisa el equipo antes de confirmar.</p></div>
+        <button class="icon-btn" value="cancel" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
       </header>
       <div class="return-info" id="return-info"></div>
       <label class="field">
@@ -209,7 +319,7 @@
       </label>
       <label class="check">
         <input type="checkbox" name="damaged">
-        <span>Regresó dañado, mandarlo a mantenimiento</span>
+        <span><b>Regresó dañado</b><small>Se manda a mantenimiento y no se puede prestar hasta reactivarlo.</small></span>
       </label>
       <p class="form-error" role="alert"></p>
       <footer class="dlg-foot">
@@ -223,48 +333,39 @@
   <dialog id="dlg-item" aria-labelledby="dlg-item-title">
     <form method="dialog" id="form-item" novalidate>
       <header class="dlg-head">
-        <h2 id="dlg-item-title">Agregar artículo</h2>
-        <button class="x" value="cancel" aria-label="Cerrar">×</button>
+        <div class="dlg-icon"><svg><use href="#i-box"/></svg></div>
+        <div><h2 id="dlg-item-title">Agregar artículo</h2><p class="sub small">Se le asigna un código y su etiqueta automáticamente.</p></div>
+        <button class="icon-btn" value="cancel" aria-label="Cerrar"><svg><use href="#i-x"/></svg></button>
       </header>
       <label class="field">
         <span>Nombre</span>
         <input name="name" required maxlength="60" autocomplete="off" placeholder="Ej. Proyector Epson X49">
       </label>
+      <div class="field">
+        <span>Categoría</span>
+        <div class="cat-pick" id="item-cat" role="radiogroup"></div>
+      </div>
       <div class="row2">
-        <label class="field">
-          <span>Categoría</span>
-          <select name="category" id="item-cat"></select>
-        </label>
         <label class="field">
           <span>Número de serie <em>(opcional)</em></span>
           <input name="serial" maxlength="40" class="mono" autocomplete="off">
         </label>
+        <label class="field">
+          <span>Notas <em>(opcional)</em></span>
+          <input name="notes" maxlength="140">
+        </label>
       </div>
-      <label class="field">
-        <span>Notas <em>(opcional)</em></span>
-        <input name="notes" maxlength="140">
-      </label>
       <p class="form-error" role="alert"></p>
       <footer class="dlg-foot">
         <button class="btn" value="cancel" formnovalidate>Cancelar</button>
-        <button class="btn primary" type="submit" value="ok">Guardar</button>
+        <button class="btn primary" type="submit" value="ok">Guardar artículo</button>
       </footer>
     </form>
   </dialog>
 
-  <!-- modal: historial -->
-  <dialog id="dlg-history" aria-labelledby="dlg-history-title">
-    <div class="dlg-inner">
-      <header class="dlg-head">
-        <h2 id="dlg-history-title">Historial</h2>
-        <form method="dialog"><button class="x" aria-label="Cerrar">×</button></form>
-      </header>
-      <div id="history-body"></div>
-    </div>
-  </dialog>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+  <script src="/vendor/JsBarcode.all.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
