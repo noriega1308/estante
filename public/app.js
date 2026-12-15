@@ -224,7 +224,7 @@ function renderLoans() {
     $('#loans-head').innerHTML = `<tr><th>Artículo</th><th>Persona</th><th class="hide-md">Prestado</th><th>Entrega</th><th></th></tr>`;
     $('#loans-body').innerHTML = list.length ? list.map((l) => `
       <tr>
-        <td class="name">${tag(l.itemCode)}<small style="display:block;margin-top:4px">${esc(l.itemName)}</small></td>
+        <td class="name">${tag(l.itemCode)}<span class="holder">${esc(l.itemName)}</span></td>
         <td class="name"><b>${esc(l.borrower)}</b><small>${esc(l.studentId)}</small></td>
         <td class="hide-md">${dateTime(l.loanedAt)}</td>
         <td>${dueLabel(l)}</td>
@@ -235,7 +235,7 @@ function renderLoans() {
     $('#loans-head').innerHTML = `<tr><th>Artículo</th><th>Persona</th><th class="hide-md">Prestado</th><th>Devuelto</th><th class="hide-md">Notas</th></tr>`;
     $('#loans-body').innerHTML = list.length ? list.map((l) => `
       <tr>
-        <td class="name">${tag(l.itemCode)}<small style="display:block;margin-top:4px">${esc(l.itemName)}</small></td>
+        <td class="name">${tag(l.itemCode)}<span class="holder">${esc(l.itemName)}</span></td>
         <td class="name"><b>${esc(l.borrower)}</b><small>${esc(l.studentId)}</small></td>
         <td class="hide-md">${dateTime(l.loanedAt)}</td>
         <td>${dateTime(l.returnedAt)}${l.returnedLate ? `<span class="holder late-text">${l.daysLate} d tarde</span>` : ''}${l.damaged ? '<span class="holder late-text">Con daño</span>' : ''}</td>
